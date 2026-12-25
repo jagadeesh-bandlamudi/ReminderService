@@ -1,9 +1,13 @@
 const express = require('express');
 const bodyParser = require('body-parser');
 
-const { PORT, EMAIL_ID } = require('./config/serverConfig');
+const { PORT } = require('./config/serverConfig');
 
-const { sendBasicEmail } = require('./services/email-service');
+// const { sendBasicEmail } = require('./services/email-service');
+
+const jobs = require('./utils/job');
+
+const TicketController = require('./controllers/ticket-controller');
 
 const setupAndStartServer = () => {
     const app = express();
@@ -11,19 +15,17 @@ const setupAndStartServer = () => {
     app.use(bodyParser.json());
     app.use(bodyParser.urlencoded({ extended: true }));
 
-    app.listen(PORT, async () => {
+    app.post('/api/v1/tickets', TicketController.create);
+    app.listen(PORT, () => {
         console.log(`Server started at port ${PORT}`);
+        jobs();
 
-        try {
-            await sendBasicEmail(
-                EMAIL_ID,
-                'jagadishbandlamudi78@gmail.com',
-                'This is a testing email',
-                'Hey, how are you? I hope you like the support.'
-            );
-        } catch (error) {
-            console.log('Email sending failed:', error.message);
-        }
+        // sendBasicEmail(
+        //     'support@admin.com',
+        //     'moviebookingsappservice@gmail.com',
+        //     'This is a testing email',
+        //     'Hey, how are you, I hope you like the support'
+        // );
     });
 };
 
