@@ -29,7 +29,7 @@ const createChannel = async () => {
 const subscribeMessage = async (channel, service, binding_key) => {
     try {
         // Create a queue for receiving messages
-        const applicationQueue = await channel.assertQueue('QUEUE_NAME');
+        const applicationQueue = await channel.assertQueue('REMINDER_QUEUE');
 
         // Bind the queue to the exchange using the binding key
         // This connects the queue with the exchange
@@ -39,19 +39,26 @@ const subscribeMessage = async (channel, service, binding_key) => {
             binding_key
         );
 
-        // Start consuming messages from the queue
-        channel.consume(applicationQueue.queue, msg => {
+       channel.consume(applicationQueue.queue, msg => {
+        
+            if (!msg) return;
 
-            // Display a message when data is received
-            console.log('received data');
+            // Convert received message into string
+            const message = msg.content.toString();
 
-            // Convert the message buffer into a readable string
-            console.log(msg.content.toString());
+            console.log('Received data');
+            console.log(message);
 
-            // Acknowledge the message after successful processing
-            // This tells RabbitMQ that the message was received
+            // Convert JSON string into JavaScript object
+            const payload = JSON.parse(msg.content.toString());
+
+            // Pass received payload to service layer
+            service(payload);
+
+            // Acknowledge message after successful processing
             channel.ack(msg);
-        });
+
+    });
 
     } catch (error) {
         throw error;
